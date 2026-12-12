@@ -123,11 +123,37 @@ fn day5_part1(file_path: &str) -> Result<u32, Error> {
     Ok(numbers.iter().sum())
 }
 
-fn day5_part2(file_path: &str) -> Result<i32, Error> {
+fn day5_part2(file_path: &str) -> Result<u32, Error> {
     let file: String = std::fs::read_to_string(file_path)?;
-    let mut res = 0;
+    let commands: Vec<&str> = file.split_whitespace().collect();
 
-    Ok(res)
+    let mut numbers = HashSet::<u32>::new();
+    let mut instructions = HashSet::<Vec<char>>::new();
+    let mut visited = HashSet::<Vec<char>>::new();
+
+    let initial = Vec::from(['0']);
+
+    instructions.insert(initial);
+
+    while !instructions.is_empty() {
+        let val:Vec<char> = instructions.iter().next().unwrap().to_vec();
+        if visited.contains(&val) {
+            instructions.remove(&val);
+            continue;
+        }
+        for command in &commands {
+            let mut temp_val = val.clone();
+            parse_and_execute(&mut temp_val, command);
+            if temp_val.len() <= 4 {
+                instructions.insert(temp_val);
+            }
+        }
+        let val_as_str: String = val.iter().collect();
+        let val_as_num = val_as_str.parse::<u32>().expect("NaN!");
+        visited.insert(val);
+        numbers.insert(val_as_num);
+    }
+    Ok(numbers.iter().sum())
 }
 
 fn main () {
